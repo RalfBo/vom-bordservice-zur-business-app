@@ -56,4 +56,4 @@ Trotz sorgfältiger Prüfung können sich Fehler einschleichen.
 
 ## 📄 Lizenz & Nutzung
 
-Die Inhalte dieses Repositorys stehen unter der **[Name der Lizenz, z. B. MIT-Lizenz / CC-BY 4.0]**. Du darfst die Beispiele für deine eigenen Projekte nutzen und anpassen. Alle Details findest du in der Datei [LICENSE](LICENSE).
+Die Inhalte dieses Repositorys stehen unter der **MIT-Lizenz**. Du darfst die Beispiele für deine eigenen Projekte nutzen und anpassen. Alle Details findest du in der Datei [LICENSE](LICENSE).
