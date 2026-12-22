@@ -1,0 +1,38 @@
+// ------------------------------------------------------
+//  Listing 4.6
+// ------------------------------------------------------
+
+
+ForAll(
+colAuftrag As bestellposition;
+    With(
+        {
+            spRec: LookUp(
+                ZugVorrat;
+                Title = bestellposition.Warenname
+            );
+            qty: Coalesce(
+                bestellposition.Bestellmenge;
+                0
+                )
+            }
+        ;
+        Patch(
+            ZugVorrat;
+            spRec;
+            {
+                Vorrat: Max(
+                    0;
+                    Coalesce(
+                        spRec.Vorrat;
+                        0
+                    ) - qty
+                );
+                GesamtVerkauft: Coalesce(
+                    spRec.GesamtVerkauft;
+                    0
+                ) + qty
+            }
+        )
+    )
+);;

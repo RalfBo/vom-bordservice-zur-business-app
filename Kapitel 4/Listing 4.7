@@ -1,0 +1,224 @@
+// ------------------------------------------------------
+//  Listing 4.7
+// ------------------------------------------------------
+
+
+// ========================================
+// 1. Speicherstatus initialisieren
+// ========================================
+Set(
+    varSpeichernErfolgreich;
+    false
+);;
+// ========================================
+// 2. Wagen- und Sitzplatznummer erstellen
+// ========================================
+Set(
+    varWagenNrBestellung;
+    Value(Text(varWagenZehner) & Text(varWagenEiner))
+);;
+Set(
+    varPlatzBestellung;
+    Text(varPlatzHundert) & Text(varPlatzZehner) & Text(varPlatzEiner)
+);;
+// ========================================
+// 3. Aktuelle Zugkonfiguration laden
+// ========================================
+Refresh(ZugConfig);;
+Set(
+    varZugConfigRecord;
+    First(ZugConfig)
+);;
+// ========================================
+// 4. Bestellnummer übernehmen
+// ========================================
+Set(
+    varBestellnummer;
+    Coalesce(
+        varZugConfigRecord.Bestellnummer;
+        0
+    )
+);;
+// ========================================
+// 5. Zugdaten übernehmen
+// ========================================
+Set(
+    varZugName;
+    varZugConfigRecord.ZugName
+);;
+Set(
+    varZugStart;
+    varZugConfigRecord.ZugStart
+);;
+Set(
+    varZugEnde;
+    varZugConfigRecord.ZugEnde
+);;
+// ========================================
+// 6. Nächste Bestellnummer berechnen
+// ========================================
+Set(
+    varNeueBestellnummer;
+    varBestellnummer + 1
+);;
+// ========================================
+// 7. Bestellnummer in ZugConfig speichern
+// ========================================
+Set(
+    varConfigErfolgreich;
+    IfError(
+        Patch(
+            ZugConfig;
+            varZugConfigRecord;
+            {Bestellnummer: varNeueBestellnummer}
+        );;
+        true;
+        false
+    )
+);;
+// ========================================
+// 8. Nur bei erfolgreicher Speicherung fortfahren
+// ========================================
+If(
+    varConfigErfolgreich;
+// ====================================
+// 9. Warenbestand aktualisieren
+// ====================================
+    Set(
+        varBestandsErgebnisse;
+        ForAll(
+            colAuftrag As bestellposition;
+            IfError(
+                With(
+                    {
+                        spRec: LookUp(
+                            ZugVorrat;
+                            Title = bestellposition.Warenname
+                        );
+                        qty: Coalesce(
+                            bestellposition.Bestellmenge;
+                            0
+                        )
+                    };
+                    Patch(
+                        ZugVorrat;
+                        spRec;
+                        {
+                            Vorrat: Max(
+                                0;
+                                Coalesce(
+                                    spRec.Vorrat;
+                                    0
+                                ) - qty
+                            );
+                            GesamtVerkauft: Coalesce(
+                                spRec.GesamtVerkauft;
+                                0
+                            ) + qty
+                        }
+                    )
+                );;
+                true;
+                false
+            )
+        )
+    );;
+// ====================================
+// 10. Bestandsaktualisierung prüfen
+// ====================================
+    If(
+        CountRows(varBestandsErgebnisse) = CountRows(colAuftrag) && CountIf(
+            varBestandsErgebnisse;
+            Value = false
+        ) = 0;
+// ================================
+// 11. Bestellpositionen speichern
+// ================================
+        Set(
+            varBestellErgebnisse;
+            ForAll(
+                colAuftrag As bestellposition;
+                IfError(
+                    Patch(
+                        ZugBestellungen;
+                        Defaults(ZugBestellungen);
+                        {
+                            Title: bestellposition.Warenname;
+                            Bestellmenge: bestellposition.Bestellmenge;
+                            Bestellnummer: Text(varBestellnummer);
+                            ZugName: varZugName;
+                            ZugStart: varZugStart;
+                            ZugEnde: varZugEnde;
+                            Wagennr: varWagenNrBestellung;
+                            Platznummer: Value(varPlatzBestellung);
+                            Einzelpreis: bestellposition.Einzelpreis;
+                            Komplettpreis: bestellposition.GesamtArtikelPreis;
+                            Zahlart: If(
+                                varToggleStatus;
+                                "Barzahlung";
+                                "Kreditkarte"
+                            )
+                        }
+                    );;
+                    true;
+                    false
+                )
+            )
+        );;
+// ================================
+// 12. Bestellpositionen prüfen
+// ================================
+        If(
+            CountRows(varBestellErgebnisse) = CountRows(colAuftrag) && CountIf(
+                varBestellErgebnisse;
+                Value = false
+            ) = 0;
+// ============================
+// 13. Gesamtwert merken
+// ============================
+            Set(
+                varGesamtwert;
+                Sum(
+                    colAuftrag;
+                    GesamtArtikelPreis
+                )
+            );;
+// ============================
+// 14. Erfolg bestätigen
+// ============================
+            Set(
+                varSpeichernErfolgreich;
+                true
+            );;
+// ============================
+// 15. Collection leeren
+// ============================
+            Clear(colAuftrag);;
+// ============================
+// 16. Bestätigung anzeigen
+// ============================
+            Navigate(scrBestellungErfolgreich);
+// ============================
+// 17. Fehler beim Speichern der Bestellpositionen
+// ============================
+            Notify(
+                "Nicht alle Bestellpositionen konnten gespeichert werden. Bitte prüfe die SharePoint-Listen, bevor du die Bestellung erneut ausführst.";
+                NotificationType.Error
+            )
+        );
+// ================================
+// 18. Fehler bei Bestandsaktualisierung
+// ================================
+        Notify(
+            "Der Warenbestand konnte nicht vollständig aktualisiert werden. Bitte prüfe die SharePoint-Listen.";
+            NotificationType.Error
+        )
+    );
+// ====================================
+// 19. Fehler bei ZugConfig
+// ====================================
+    Notify(
+        "Die Bestellnummer konnte nicht gespeichert werden.";
+        NotificationType.Error
+    )
+)

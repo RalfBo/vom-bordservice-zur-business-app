@@ -1,0 +1,14 @@
+// ------------------------------------------------------
+//  Listing 3.3
+// ------------------------------------------------------
+
+If(
+    !IsBlank(
+        LookUp(
+            colAuftrag;
+            Warenname = drpArtikelAuswahl.Selected.Title
+        )
+    );
+    DisplayMode.Disabled;
+    DisplayMode.Edit
+)

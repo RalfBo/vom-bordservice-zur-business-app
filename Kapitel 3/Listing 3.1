@@ -1,0 +1,18 @@
+// ------------------------------------------------------
+//  Listing 3.1
+// ------------------------------------------------------
+
+With(
+  {
+ _vorrat: Coalesce(drpArtikelAuswahl.Selected.Vorrat; 0);
+        _anzahlAlt: Coalesce(varArtikelAnzahl; 0)
+    };
+    UpdateContext(
+        {
+            varArtikelAnzahl: Min(
+                _vorrat;
+                _anzahlAlt + 1
+            )
+        }
+    )
+)

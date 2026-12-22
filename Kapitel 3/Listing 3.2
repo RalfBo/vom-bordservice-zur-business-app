@@ -1,0 +1,15 @@
+// ------------------------------------------------------
+//  Listing 3.2
+// ------------------------------------------------------
+
+
+Collect(
+    colAuftrag;
+    {
+        Warenname: drpArtikelAuswahl.Selected.Title;
+        Einzelpreis: drpArtikelAuswahl.Selected.VkPreis;
+        Vorrat: drpArtikelAuswahl.Selected.Vorrat;
+        Bestellmenge: varArtikelAnzahl;
+        GesamtArtikelPreis: varArtikelAnzahl * drpArtikelAuswahl.Selected.VkPreis
+    }
+)
