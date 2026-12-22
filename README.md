@@ -22,7 +22,6 @@ Die Materialien sind nach den Kapiteln des Buches sortiert:
 * **`/kapitel-08/`** – Bereitstellung der bestellten Ware
 * **`/kapitel-09/`** – Automatisches Überwachen der Mindestbestände
 * **`/kapitel-10/`** – Daten auswerten mit Power BI
-* 
 
 ---
 
@@ -50,7 +49,7 @@ Um die Beispiele auszuführen, benötigst du folgende Software:
 
 Trotz sorgfältiger Prüfung können sich Fehler einschleichen. 
 
-* **Errata (Korrekturen):** Bekannte Fehler im gedruckten Buch sammeln wir in der Datei [ERRATA.md](ERRATA.md) *(optional)*.
+* **Errata (Korrekturen):** Bekannte Fehler im gedruckten Buch sammeln wir in der Datei [ErrorInfo.md].
 * **Feedback:** Wenn du einen Fehler im Code findest, erstelle gerne ein **Issue** hier auf GitHub oder schreibe eine E-Mail an **rbohrer@bohrer-it.de**.
 
 ---
